@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Phishing URL Detection</title>
+
+    <link rel="stylesheet"
+        href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css">
+
+    <link href="static/styles.css" rel="stylesheet">
+</head>
+
+<body>
+
+<div class="container">
+    <div class="row">
+
+        <!-- LEFT SIDE -->
+        <div class="form col-md" id="form1">
+            <h2>PHISHING URL DETECTION</h2>
+
+            <form action="/" method="post">
+                <input type="text" name="url"
+                    placeholder="Enter URL" required class="form-control"/>
+                <br>
+                <button class="btn btn-light">Check here</button>
+            </form>
+        </div>
+
+        <!-- RIGHT SIDE -->
+        <div class="col-md" id="form2">
+
+            {% if url %}
+            <h6>
+                <a href="{{ url }}" target="_blank">{{ url }}</a>
+            </h6>
+            {% endif %}
+
+            <br>
+
+            {% if result %}
+            <h3 style="
+                color:
+                {% if 'Safe' in result %}lightgreen
+                {% elif 'Suspicious' in result %}orange
+                {% else %}red
+                {% endif %}
+            ">
+                {{ result }}
+            </h3>
+            {% endif %}
+
+            <br>
+
+            {% if result %}
+                {% if 'Safe' in result %}
+                <button class="btn btn-success"
+                    onclick="window.open('{{url}}')">
+                    Continue
+                </button>
+                {% else %}
+                <button class="btn btn-danger"
+                    onclick="window.open('{{url}}')">
+                    Still want to Continue
+                </button>
+                {% endif %}
+            {% endif %}
+
+        </div>
+    </div>
+
+    <br>
+    <p>©2026 Rituraj Gogoi</p>
+</div>
+
+</body>
+</html>
