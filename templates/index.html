@@ -4,54 +4,233 @@
     <meta charset="UTF-8">
     <title>Phishing URL Detection</title>
 
+    <!-- Bootstrap -->
     <link rel="stylesheet"
         href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css">
 
-    <link href="static/styles.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link href="{{ url_for('static', filename='styles.css') }}" rel="stylesheet">
+
+    <style>
+        body {
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            color: white;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        h2 {
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .form-control {
+            border-radius: 10px;
+            padding: 15px;
+        }
+
+        .btn {
+            border-radius: 10px;
+            padding: 10px 20px;
+        }
+
+        #form1, #form2 {
+            padding: 50px;
+        }
+
+        .result-box {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .reason-box {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(255, 0, 0, 0.1);
+            border-left: 5px solid red;
+            border-radius: 10px;
+        }
+
+        .reason-box h5 {
+            color: #ff4d4d;
+        }
+
+        .url-link {
+            color: #00aaff;
+            word-break: break-all;
+        }
+
+        /* NAVBAR 🔥 */
+        .nav-bar {
+            text-align: center;
+            margin: 20px 0 30px 0;
+        }
+
+        .nav-bar a {
+            margin: 0 10px;
+        }
+
+        /* RISK BAR */
+        .risk-container {
+            margin-top: 15px;
+        }
+
+        .risk-bar {
+            width: 100%;
+            height: 12px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .risk-fill {
+            height: 100%;
+            border-radius: 10px;
+            transition: 0.5s;
+        }
+
+        /* LOADER */
+        .loader {
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 5px solid rgba(255, 255, 255, 0.2);
+            border-top: 5px solid #00ffcc;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .scan-text {
+            font-size: 1.4rem;
+            color: #00ffcc;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0% { opacity: 1; }
+            50% { opacity: 0.4; }
+            100% { opacity: 1; }
+        }
+    </style>
 </head>
 
 <body>
 
 <div class="container">
+
+    <!-- 🔥 NAVIGATION -->
+    <div class="nav-bar">
+        <a href="/" class="btn btn-light">🌐 URL Scanner</a>
+        <a href="/phone" class="btn btn-warning">📞 Phone Scanner</a>
+    </div>
+
     <div class="row">
 
-        <!-- LEFT SIDE -->
-        <div class="form col-md" id="form1">
-            <h2>PHISHING URL DETECTION</h2>
+        <!-- LEFT -->
+        <div class="col-md-6" id="form1">
+            <h2>🔐 PHISHING URL DETECTION</h2>
 
-            <form action="/" method="post">
+            <form id="scanForm" action="/" method="post">
                 <input type="text" name="url"
-                    placeholder="Enter URL" required class="form-control"/>
+                    placeholder="Enter URL"
+                    required class="form-control"/>
                 <br>
-                <button class="btn btn-light">Check here</button>
+                <button class="btn btn-light">Check URL</button>
             </form>
+
+            <!-- LOADER -->
+            <div id="loader" class="loader hidden">
+                <div class="spinner"></div>
+                <p class="scan-text">🔍 Analyzing URL...</p>
+            </div>
         </div>
 
-        <!-- RIGHT SIDE -->
-        <div class="col-md" id="form2">
+        <!-- RIGHT -->
+        <div class="col-md-6" id="form2">
 
             {% if url %}
             <h6>
-                <a href="{{ url }}" target="_blank">{{ url }}</a>
+                <a href="{{ url }}" target="_blank" class="url-link">
+                    {{ url }}
+                </a>
             </h6>
             {% endif %}
 
             <br>
 
             {% if result %}
-            <h3 style="
+            <div class="result-box"
+                style="
                 color:
                 {% if 'Safe' in result %}lightgreen
                 {% elif 'Suspicious' in result %}orange
                 {% else %}red
                 {% endif %}
-            ">
+                ">
                 {{ result }}
-            </h3>
+            </div>
+            {% endif %}
+
+            <!-- RISK BAR -->
+            {% if result %}
+            <div class="risk-container">
+                <div>⚠️ Risk Score: {{ risk_score }}%</div>
+                <div class="risk-bar">
+                    <div class="risk-fill"
+                        style="
+                        width: {{ risk_score }}%;
+                        background:
+                        {% if risk_score < 40 %}#00ff88
+                        {% elif risk_score < 70 %}#ffcc00
+                        {% else %}#ff4d4d
+                        {% endif %}
+                        ">
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- REASONS -->
+            {% if reasons %}
+            <div class="reason-box">
+                <h5>🔍 Why this URL is suspicious:</h5>
+                <ul>
+                    {% for reason in reasons %}
+                    <li>{{ reason }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+
+            <!-- SERVER INFO -->
+            {% if ip_info %}
+            <div class="reason-box" style="border-left: 5px solid #00aaff;">
+                <h5>🌍 Server Information:</h5>
+                <ul>
+                    <li><strong>IP:</strong> {{ ip_info.ip }}</li>
+                    <li><strong>Country:</strong> {{ ip_info.country }}</li>
+                    <li><strong>City:</strong> {{ ip_info.city }}</li>
+                    <li><strong>ISP:</strong> {{ ip_info.isp }}</li>
+                </ul>
+            </div>
             {% endif %}
 
             <br>
 
+            <!-- ACTION BUTTON -->
             {% if result %}
                 {% if 'Safe' in result %}
                 <button class="btn btn-success"
@@ -72,6 +251,12 @@
     <br>
     <p>©2026 Rituraj Gogoi</p>
 </div>
+
+<script>
+document.getElementById("scanForm").addEventListener("submit", function () {
+    document.getElementById("loader").classList.remove("hidden");
+});
+</script>
 
 </body>
 </html>

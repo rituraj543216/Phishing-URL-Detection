@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Phone Scanner</title>
+
+    <link rel="stylesheet"
+        href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css">
+
+    <link href="{{ url_for('static', filename='styles.css') }}" rel="stylesheet">
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- NAV -->
+    <div style="text-align:center; margin:20px;">
+        <a href="/" class="btn btn-light">🌐 URL Scanner</a>
+        <a href="/phone" class="btn btn-warning">📞 Phone Scanner</a>
+    </div>
+
+    <div class="row">
+
+        <!-- LEFT -->
+        <div class="col-md-6" id="form1">
+            <h2>📞 PHONE SCAM DETECTION</h2>
+
+            <form method="post">
+                <input type="text" name="number"
+                    placeholder="Enter phone number"
+                    required class="form-control"/>
+                <br>
+                <button class="btn btn-light">Check Number</button>
+            </form>
+        </div>
+
+        <!-- RIGHT -->
+        <div class="col-md-6" id="form2">
+
+            {% if result %}
+            <div class="result-box">{{ result }}</div>
+            {% endif %}
+
+            <br>
+
+            {% if info %}
+            <div class="reason-box">
+                <h5>📊 Phone Info:</h5>
+                <ul>
+                    <li><b>Country:</b> {{ info.country }}</li>
+                    <li><b>Carrier:</b> {{ info.carrier }}</li>
+                    <li><b>Type:</b> {{ info.line_type }}</li>
+                    <li><b>Valid:</b> {{ info.valid }}</li>
+                </ul>
+            </div>
+            {% endif %}
+
+            {% if reasons %}
+            <div class="reason-box">
+                <h5>⚠️ Risk Analysis:</h5>
+                <ul>
+                    {% for r in reasons %}
+                    <li>{{ r }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+
+        </div>
+
+    </div>
+</div>
+
+</body>
+</html>

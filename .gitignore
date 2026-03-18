@@ -1,18 +1,20 @@
-# Python
+# 🔐 Environment variables
+.env
+
+# 🧠 ML model
+model.pkl
+
+# 🐍 Python cache
 __pycache__/
 *.pyc
 
-# Virtual environment
-venv/
+# 🧪 Virtual environment
 .venv/
-env/
+venv/
 
-# VS Code
+# 🔧 IDE files
 .vscode/
 
-# OS files
+# 📦 OS junk
 .DS_Store
 Thumbs.db
-
-# Model (optional)
-# model.pkl
